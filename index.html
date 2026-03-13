@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Neutrale Google-Suche</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, -apple-system, sans-serif; padding: 2rem; max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+    p { margin: 0.5rem 0 1rem; }
+    label { display: block; margin-top: 0.75rem; font-weight: 600; }
+    input, select, button { font-size: 1rem; padding: 0.5rem 0.6rem; margin-top: 0.25rem; }
+    input[type="text"] { width: 100%; box-sizing: border-box; }
+    .row { display: flex; gap: 0.75rem; margin-top: 0.75rem; flex-wrap: wrap; }
+    .row > div { flex: 1; min-width: 140px; }
+    button { background: #1a73e8; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #1558b5; }
+    small { color: #555; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>Neutrale Google-Suche</h1>
+  <p>Gib ein Keyword ein und öffne eine Google-Suche mit deaktivierter Personalisierung (Parameter <code>pws=0</code>). Ideal für neutrale Ranking-Checks.</p>
+
+  <form id="neutral-search" onsubmit="goNeutral(event)">
+    <label for="q">Keyword oder Suchphrase</label>
+    <input id="q" name="q" type="text" required placeholder="z.B. rohrreinigung berlin">
+
+    <div class="row">
+      <div>
+        <label for="hl">Interface-Sprache</label>
+        <select id="hl" name="hl">
+          <option value="de" selected>Deutsch</option>
+          <option value="en">Englisch</option>
+        </select>
+      </div>
+      <div>
+        <label for="gl">Land (Google-Version)</label>
+        <select id="gl" name="gl">
+          <option value="de" selected>Deutschland (.de)</option>
+          <option value="at">Österreich (.at)</option>
+          <option value="ch">Schweiz (.ch)</option>
+          <option value="us">USA (.com)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="device">Darstellung</label>
+        <select id="device" name="device">
+          <option value="desktop" selected>Desktop</option>
+          <option value="mobile">Mobile</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end;justify-content:flex-end;">
+        <button type="submit">Neutrale Suche öffnen</button>
+      </div>
+    </div>
+
+    <p><small>
+      Tipp: Für noch neutralere Ergebnisse zusätzlich Inkognito-Fenster oder VPN verwenden.
+    </small></p>
+  </form>
+
+  <script>
+    function goNeutral(e) {
+      e.preventDefault();
+      const q = document.getElementById('q').value.trim();
+      if (!q) return;
+
+      const hl = document.getElementById('hl').value || 'de';
+      const gl = document.getElementById('gl').value || 'de';
+      const device = document.getElementById('device').value || 'desktop';
+
+      let base = 'https://www.google.de/search';
+      if (gl === 'at') base = 'https://www.google.at/search';
+      else if (gl === 'ch') base = 'https://www.google.ch/search';
+      else if (gl === 'us') base = 'https://www.google.com/search';
+
+      const params = new URLSearchParams();
+      params.set('q', q);
+      params.set('pws', '0');     // Personalisierung aus
+      params.set('hl', hl);
+      params.set('gl', gl);
+      if (device === 'mobile') {
+        params.set('udm', '14');  // mobile SERP-Layout (aktuell genutzter Parameter)
+      }
+
+      const url = base + '?' + params.toString();
+      window.open(url, '_blank');
+    }
+  </script>
+</body>
+</html>
